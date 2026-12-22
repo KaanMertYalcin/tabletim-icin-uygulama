@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Tuğra Taşları</title>
-<meta name="claude:search" content="Türk tarihi motifleriyle 3'lü eşleştirme (match-3) oyunu, Candy Crush tarzı. Oyuncu 8x8 tahtada Selçuklu yıldızı, lale, çift başlı kartal, hilal, bozkurt ve otağ taşlarını kaydırıp eşleştirir, kılıç, gürz ve tuğra güneşi güçlendirmelerini patlatır, Ötüken'den Ankara'ya 50 bölüm geçer. Turkuaz Selçuklu çinisi zemin, kilim çerçeveli porselen tahta.">
+<meta name="claude:search" content="Türk tarihi motifleriyle 3'lü eşleştirme (match-3) oyunu, Candy Crush tarzı. Oyuncu 8x8 tahtada Selçuklu yıldızı, lale, çift başlı kartal, hilal, bozkurt ve otağ taşlarını kaydırıp eşleştirir, kılıç, gürz ve tuğra güneşi güçlendirmelerini patlatır, Ötüken'den Ankara'ya 50 bölümü haritadan seçer. Turkuaz Selçuklu çinisi zemin, kilim çerçeveli porselen tahta.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0a4650">
@@ -100,6 +100,7 @@ h1{font-size:clamp(20px,3.8vmin,34px);color:var(--yazi)}
 .dar .satir{flex-direction:column;align-items:flex-end;gap:0;line-height:1.3}
 #bolumOlay{font-size:clamp(14px,2.1vmin,18px);line-height:1.3;color:var(--firuze-acik);margin-top:4px}
 #bolumOlay b{color:var(--yazi);font-weight:700;white-space:nowrap}
+.dikey:not(.dar) #bolumAd{font-size:clamp(20px,3.4vmin,30px);white-space:nowrap}
 .dar #olay{display:none}
 #bayrak{
   --bw:clamp(66px,16vmin,150px);
@@ -111,6 +112,10 @@ h1{font-size:clamp(20px,3.8vmin,34px);color:var(--yazi)}
 .bayrakli.dikey{padding-top:calc(max(10px,env(safe-area-inset-top,0px)) + clamp(66px,16vmin,150px)*.7083 + 4px)!important}
 .bayrakli.yatay .alt{padding-top:calc(clamp(66px,16vmin,150px)*.7083)}
 .yatay #dugmeler{display:grid;grid-template-columns:auto auto}
+#dHarita span{display:none}
+.yatay #dHarita{grid-column:1/-1;width:100%;height:clamp(44px,7vmin,58px);aspect-ratio:auto;border-radius:99px;background:var(--mercan);box-shadow:0 4px 0 var(--mercan-koyu);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700}
+.yatay #dHarita span{display:inline}
+.yatay #dHarita svg{width:24px}
 
 /* ---------- Tahta ---------- */
 #cerceve{
@@ -163,6 +168,44 @@ h1{font-size:clamp(20px,3.8vmin,34px);color:var(--yazi)}
 #pencere ul{list-style:none;padding:0;text-align:left;display:grid;gap:12px;margin-bottom:18px}
 #pencere li{display:flex;gap:14px;align-items:center;font-size:16px;line-height:1.35}
 #pencere li svg{flex:none;width:54px;aspect-ratio:1}
+#pencere.genis{width:min(860px,100%);height:min(900px,100%);display:flex;flex-direction:column;overflow:hidden;padding:clamp(14px,2.6vmin,24px)}
+.haritaBas{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;padding-bottom:12px;border-bottom:2px solid #9fb4b6}
+#pencere .haritaBas h2{margin:0;font-size:clamp(21px,4.2vmin,34px)}
+#pencere .haritaBas p{margin:0;display:flex;align-items:center;gap:6px;font-weight:700}
+.haritaBas p svg{width:26px;aspect-ratio:1;color:#e5a412}
+.haritaBas .ana{margin-left:auto;min-height:46px;padding:6px 22px}
+#harita{position:relative;flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;display:grid;align-content:start;padding:14px 0}
+.durak{position:relative;display:flex;flex-direction:column;align-items:center;padding:4px 2px 18px;color:#12264f;touch-action:pan-y}
+.durak::before{content:"";position:absolute;background:var(--mercan)}
+.durak[data-yol=sag]::before{left:50%;width:100%;top:34px;height:5px}
+.durak[data-yol=sol]::before{right:50%;width:100%;top:34px;height:5px}
+.durak[data-yol=asagi]::before{left:calc(50% - 2.5px);width:5px;top:34px;height:100%}
+.durak[data-yol=yok]::before{display:none}
+.durak.sirada::before,.durak.kilitli::before{background:#a9bcbe}
+.madalya{position:relative;z-index:1;width:64px;height:64px;display:grid;place-items:center;color:#0a7688;transition:transform .12s}
+.madalya>svg{position:absolute;inset:0;width:100%;height:100%}
+.madalya b{position:relative;color:#fff;font-size:21px;font-weight:800;display:grid}
+.sirada .madalya{color:var(--mercan)}
+.kilitli .madalya{color:#8ba0a4}
+.burada .madalya{transform:scale(1.14)}
+.durak.burada .ad{background:var(--kobalt);color:#fff}
+.durak:active .madalya{transform:scale(.93)}
+.durak:disabled{cursor:default}
+.kilit{width:24px;aspect-ratio:1;fill:none;stroke:#fff;stroke-width:2.4;stroke-linejoin:round}
+.uc{position:relative;z-index:1;display:flex;height:18px;margin-top:-3px}
+.uc svg{width:18px;aspect-ratio:1;color:#aebfc0}
+.uc svg.var{color:#f0b429}
+.durak .ad{position:relative;z-index:1;font-weight:700;font-size:15px;line-height:1.25;padding:1px 8px;border-radius:99px;background:var(--porselen);white-space:nowrap}
+.durak .yil{position:relative;z-index:1;font-size:13px;line-height:1.25;background:var(--porselen);padding:0 5px;color:#3d5170}
+@media (max-width:480px){
+  #perde{padding:8px}
+  #pencere.genis{padding:10px 8px;border-width:6px;outline-offset:-5px}
+  .durak .ad{font-size:13px;padding:1px 2px}
+  .haritaBas{gap:8px 10px;flex-wrap:nowrap}
+  #pencere .haritaBas h2{font-size:18px;text-align:left}
+  #pencere .haritaBas p{font-size:15px;white-space:nowrap}
+  .haritaBas .ana{padding:6px 14px;font-size:16px}
+}
 .eylem{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 .ana,.ikincil{min-height:52px;padding:10px 26px;font-weight:700;font-size:18px;border-radius:99px;transition:transform .12s}
 .ana{background:var(--mercan);color:#fff;box-shadow:0 4px 0 var(--mercan-koyu)}
@@ -208,6 +251,7 @@ h1{font-size:clamp(20px,3.8vmin,34px);color:var(--yazi)}
       <li><svg viewBox="0 0 100 100"><use href="#gunes"/></svg><span><b>Altın Tuğra</b><span>5'li eşleşme</span></span></li>
     </ul>
     <div id="dugmeler">
+      <button id="dHarita" type="button" aria-label="Bölüm haritası"><svg viewBox="0 0 24 24"><path d="M3 6.500L9 4L15 6.500L21 4V17.500L15 20L9 17.500L3 20ZM9 4V17.500M15 6.500V20"/></svg><span>Harita</span></button>
       <button id="dSes" type="button" aria-label="Sesi kapat"></button>
       <button id="dYeni" type="button" aria-label="Yeniden başlat"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v5h-5"/></svg></button>
       <button id="dYardim" type="button" aria-label="Nasıl oynanır"><svg viewBox="0 0 24 24"><path d="M8.5 9a3.6 3.6 0 1 1 5.2 3.2c-1.2.7-1.7 1.3-1.7 2.8M12 19v.1"/></svg></button>
@@ -218,6 +262,17 @@ h1{font-size:clamp(20px,3.8vmin,34px);color:var(--yazi)}
 
 <div id="perde" hidden><div id="pencere" role="dialog" aria-modal="true"></div></div>
 
+<noscript><p style="position:fixed;top:0;left:0;right:0;padding:20px;background:#a32a1e;color:#fff">Oyun için tarayıcında JavaScript açık olmalı.</p></noscript>
+<script>
+/* Çok eski tarayıcıda boş ekran yerine anlaşılır bir uyarı gösterir */
+(function () {
+  if (window.CSS && CSS.supports && CSS.supports('aspect-ratio', '1') && Element.prototype.getAnimations) return;
+  var u = document.createElement('p');
+  u.style.cssText = 'position:fixed;z-index:9;top:0;left:0;right:0;margin:0;padding:20px;background:#a32a1e;color:#fff;font:18px sans-serif;text-align:center';
+  u.appendChild(document.createTextNode('Tarayıcın bu oyun için çok eski. Play Store’dan Chrome’u güncelleyip tekrar dene.'));
+  document.body.appendChild(u);
+})();
+</script>
 <script>
 (() => {
 'use strict';
@@ -354,6 +409,7 @@ document.getElementById('tanimlar').innerHTML = `<defs>
   <g id="p3">${cizimHilal}</g><g id="p4">${cizimKurt}</g><g id="p5">${cizimOtag}</g>
   <g id="kilic">${cizimKilic}</g><g id="gurz">${cizimGurz}</g><g id="gunes">${cizimGunes}</g>
   <g id="madalyon"><path d="${yildizNoktalari(50)}" fill="#d8402f"/><path d="${yildizNoktalari(46.5)}" fill="#dfe8e4"/><path d="${yildizNoktalari(42)}" fill="none" stroke="#173a8a" stroke-width="1.500"/></g>
+  <g id="durakYildizi"><path d="${yildizNoktalari(50)}" fill="currentColor"/><path d="${yildizNoktalari(43)}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.5"/></g>
   <path id="puanYildizi" d="${sembol5}" fill="currentColor" stroke="#083d47" stroke-width="5" stroke-linejoin="round" paint-order="stroke"/>
 </defs>`;
 
@@ -573,24 +629,32 @@ const yildizSay = (puan, hedef) => yildizEsik.filter(k => puan >= hedef * k).len
 
 const ANAHTAR = 'tugra-taslari-v1';
 const depo = {
-  veri: { bolum: 1, rekor: 0, sessiz: false, oyun: null },
+  veri: { bolum: 1, rekor: 0, sessiz: false, oyun: null, yildiz: new Array(SON_BOLUM).fill(0) },
+  /* İlerleme yalnızca ileri gider: oyun iki sekmede açık olsa da geri düşmez */
+  birlestir(v) {
+    if (Number.isInteger(v.bolum) && v.bolum > 0) this.veri.bolum = Math.max(this.veri.bolum, Math.min(v.bolum, SON_BOLUM));
+    if (Number.isInteger(v.rekor) && v.rekor >= 0) this.veri.rekor = Math.max(this.veri.rekor, v.rekor);
+    if (Array.isArray(v.yildiz)) this.veri.yildiz = this.veri.yildiz.map((y, i) => [1, 2, 3].includes(v.yildiz[i]) ? Math.max(y, v.yildiz[i]) : y);
+  },
   oku() {
     try {
       const v = JSON.parse(localStorage.getItem(ANAHTAR) || 'null');
       if (!v || typeof v !== 'object') return;
-      if (Number.isInteger(v.bolum) && v.bolum > 0) this.veri.bolum = Math.min(v.bolum, SON_BOLUM);
-      if (Number.isInteger(v.rekor) && v.rekor >= 0) this.veri.rekor = v.rekor;
+      this.birlestir(v);
       this.veri.sessiz = v.sessiz === true;
       this.veri.oyun = v.oyun || null;
     } catch (e) { /* kayıt yoksa ya da bozuksa sıfırdan başlanır */ }
   },
-  yaz() { try { localStorage.setItem(ANAHTAR, JSON.stringify(this.veri)); } catch (e) { /* gizli sekme vb. */ } }
+  yaz() {
+    try { const v = JSON.parse(localStorage.getItem(ANAHTAR) || 'null'); if (v && typeof v === 'object') this.birlestir(v); } catch (e) { /* okunamayan kayıt yok sayılır */ }
+    try { localStorage.setItem(ANAHTAR, JSON.stringify(this.veri)); } catch (e) { /* gizli sekme vb. */ }
+  }
 };
 
-const durum = { bolum: 1, puan: 0, hamle: 0, hedef: 0, bitti: false };
+const durum = { bolum: 1, puan: 0, hamle: 0, hedef: 0, bitti: false, eskiRekor: 0 };
 
 function oyunuKaydet() {
-  depo.veri.oyun = durum.bitti ? null : { bolum: durum.bolum, puan: durum.puan, hamle: durum.hamle, tahta: grid.map(x => [x.t, x.s]) };
+  depo.veri.oyun = durum.bitti ? null : { bolum: durum.bolum, puan: durum.puan, hamle: durum.hamle, eskiRekor: durum.eskiRekor, tahta: grid.map(x => [x.t, x.s]) };
   depo.veri.rekor = Math.max(depo.veri.rekor, durum.puan);
   depo.yaz();
 }
@@ -609,7 +673,8 @@ function oyunuYukle() {
     });
     grid = yeni;
     if (!tahtaUygunMu()) return false;
-    Object.assign(durum, { bolum: o.bolum, puan: o.puan, hamle: o.hamle, hedef: bolumHedef(o.bolum), bitti: false });
+    Object.assign(durum, { bolum: o.bolum, puan: o.puan, hamle: o.hamle, hedef: bolumHedef(o.bolum), bitti: false,
+      eskiRekor: Number.isInteger(o.eskiRekor) && o.eskiRekor >= 0 ? o.eskiRekor : depo.veri.rekor });
     return true;
   } catch (e) { return false; }
 }
@@ -838,6 +903,7 @@ function yerlestir() {
   tuvalOran = Math.min(1.5, window.devicePixelRatio || 1);
   const g = Math.round(cell * 9 * tuvalOran);
   if (tuval.width !== g) { tuval.width = g; tuval.height = g; }
+  haritaDiz();
 }
 
 /* --- Bilgi panosu --- */
@@ -1175,7 +1241,9 @@ async function karistirGoster(d) {
 /* --- Bölüm sonu --- */
 async function kazan(d) {
   durum.bitti = true;
-  const eskiRekor = depo.veri.rekor;
+  const eskiRekor = durum.eskiRekor;
+  const yildizYaz = () => { depo.veri.yildiz[durum.bolum - 1] = Math.max(depo.veri.yildiz[durum.bolum - 1], yildizSay(durum.puan, durum.hedef)); };
+  yildizYaz();
   /* İlerleme önce kaydedilir; kutlama sırasında sekme kapansa da kaybolmaz */
   depo.veri.bolum = Math.min(SON_BOLUM, Math.max(depo.veri.bolum, durum.bolum + 1));
   oyunuKaydet();
@@ -1209,17 +1277,18 @@ async function kazan(d) {
       await yerlesene(null, d, 0);
     }
   }
+  yildizYaz();
   oyunuKaydet();
   await bekle(250, d);
   const y = yildizSay(durum.puan, durum.hedef), sonraki = durum.bolum + 1, son = durum.bolum === SON_BOLUM;
   const baslik = son ? 'Yolculuk tamamlandı' : durum.bolum === BAYRAK_BOLUMU ? 'Çanakkale geçilmez!' : durakAdi(durum.bolum) + ' tamamlandı';
   ses.zafer();
   if (!azHareket.matches) for (let k = 0; k < 9; k++) sonra(k * 130, d, () => parcaSac(rast(KARE), rast(RENK), 16, 1.8));
-  pencereAc(`<h2>${baslik}</h2>${son ? `<p>Ötüken'den Ankara'ya ${SON_BOLUM} durağın hepsini geçtin.</p>` : ''}
+  sonucAc(`<h2>${baslik}</h2>${son ? `<p>Ötüken'den Ankara'ya ${SON_BOLUM} durağın hepsini geçtin.</p>` : ''}
     <div class="yildizlar" role="img" aria-label="3 yıldızdan ${y}">${[0, 1, 2].map(k => `<svg viewBox="0 0 100 100" class="${k < y ? 'var' : ''}" style="animation-delay:${.2 + k * .22}s"><use href="#puanYildizi"/></svg>`).join('')}</div>
     <div class="buyuk">${bicim(durum.puan)}</div>
     <p>${durum.puan > eskiRekor ? 'Yeni rekor! Önceki: ' + bicim(eskiRekor) : 'Rekorun: ' + bicim(eskiRekor)}</p>
-    <div class="eylem"><button type="button" class="ikincil" data-is="tekrar">Tekrar oyna</button>${son ? '<button type="button" class="ana" data-is="bastan">1. bölüme dön</button>' : `<button type="button" class="ana" data-is="sonraki">${sonraki}. bölüm: ${durakAdi(sonraki)}</button>`}</div>`);
+    <div class="eylem"><button type="button" class="ikincil" data-is="tekrar">Tekrar oyna</button>${son ? '<button type="button" class="ana" data-is="harita">Haritayı aç</button>' : `<button type="button" class="ana" data-is="sonraki">${sonraki}. bölüm: ${durakAdi(sonraki)}</button>`}</div>`);
 }
 async function kaybet(d) {
   durum.bitti = true;
@@ -1227,9 +1296,9 @@ async function kaybet(d) {
   panoYaz();
   await bekle(350, d);
   ses.yenilgi();
-  pencereAc(`<h2>Hamleler bitti</h2><div class="buyuk">${bicim(durum.puan)}</div>
+  sonucAc(`<h2>Hamleler bitti</h2><div class="buyuk">${bicim(durum.puan)}</div>
     <p>Hedefe ${bicim(durum.hedef - durum.puan)} puan kaldı.</p>
-    <div class="eylem"><button type="button" class="ana" data-is="tekrar">Tekrar dene</button></div>`);
+    <div class="eylem"><button type="button" class="ikincil" data-is="harita">Harita</button><button type="button" class="ana" data-is="tekrar">Tekrar dene</button></div>`);
 }
 
 /* --- Yeni bölüm --- */
@@ -1243,22 +1312,23 @@ function girisAnimasyonu() {
     await otursun(430 + 7 * 28 + 7 * 16 + 20, d);
   });
 }
-/* Çanakkale'de sağ üst köşeye bayrak çekilir */
+/* Çanakkale'de sağ üst köşeye bayrak çekilir ve sonraki bölümlerde kalır */
 function bolumGorunumu() {
-  const bayrakVar = durum.bolum === BAYRAK_BOLUMU;
+  const bayrakVar = durum.bolum >= BAYRAK_BOLUMU;
   if (bayrakVar) $('bayrak').removeAttribute('hidden'); else $('bayrak').setAttribute('hidden', '');
   app.classList.toggle('bayrakli', bayrakVar);
   yerlestir();
 }
 function bolumBaslat(b) {
   donem++;
+  sonucHtml = '';
   isAnimating = false;
   suren = [];
   pencereKapat();
   secimKaldir();
   basla = null;
   parcalar.length = 0;
-  Object.assign(durum, { bolum: b, puan: 0, hamle: bolumHamle(b), hedef: bolumHedef(b), bitti: false });
+  Object.assign(durum, { bolum: b, puan: 0, hamle: bolumHamle(b), hedef: bolumHedef(b), bitti: false, eskiRekor: depo.veri.rekor });
   gosterilen = 0;
   bolumGorunumu();
   tahtaUret();
@@ -1320,8 +1390,8 @@ tahta.addEventListener('lostpointercapture', birak);
 
 /* Çek-yenile, kaydırma, yakınlaştırma ve uzun basma menüsü kapalı; yalnızca pencere içi kayabilir */
 document.addEventListener('touchmove', e => {
-  const icerde = e.target instanceof Element && e.target.closest('#pencere');
-  if (e.cancelable && (e.touches.length > 1 || !icerde || pencere.scrollHeight <= pencere.clientHeight)) e.preventDefault();
+  const kap = e.target instanceof Element && e.target.closest('.kayar,#pencere');
+  if (e.cancelable && (e.touches.length > 1 || !kap || kap.scrollHeight <= kap.clientHeight)) e.preventDefault();
 }, { passive: false });
 ['contextmenu', 'dragstart', 'selectstart', 'gesturestart', 'dblclick'].forEach(t => document.addEventListener(t, e => e.preventDefault()));
 
@@ -1352,7 +1422,53 @@ function ipucuKur() {
 /* =====================================================================
    8. PENCERELER VE DÜĞMELER
    ===================================================================== */
-function pencereAc(html) {
+let sonucHtml = '';
+function sonucAc(html) { sonucHtml = html; pencereAc(html); }
+/* Bölüm bittiyse harita kapanınca sonuç penceresine dönülür; bitmiş tahtada takılı kalınmaz */
+function geriDon() { if (sonucHtml) pencereAc(sonucHtml); else pencereKapat(); }
+
+/* --- Bölüm haritası: soldan sağa, sonra sağdan sola kıvrılan yol --- */
+const gecildiMi = b => b < depo.veri.bolum || depo.veri.yildiz[b - 1] > 0;
+let haritaSutun = 0;
+function haritaDiz() {
+  const h = $('harita');
+  if (!h) { haritaSutun = 0; return; }
+  const n = Math.max(3, Math.min(6, Math.floor(h.clientWidth / 118)));
+  if (n === haritaSutun) return;
+  haritaSutun = n;
+  h.style.gridTemplateColumns = `repeat(${n},minmax(0,1fr))`;
+  [...h.children].forEach((e, i) => {
+    const r = Math.floor(i / n), k = i % n, ters = r % 2 === 1;
+    e.style.gridArea = `${r + 1} / ${(ters ? n - 1 - k : k) + 1}`;
+    e.dataset.yol = i === SON_BOLUM - 1 ? 'yok' : k === n - 1 ? 'asagi' : ters ? 'sol' : 'sag';
+  });
+}
+function haritaAc() {
+  const acik = depo.veri.bolum, toplam = depo.veri.yildiz.reduce((a, y) => a + y, 0);
+  pencereAc(`<div class="haritaBas"><h2>Bölüm haritası</h2><p><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#puanYildizi"/></svg>${toplam} / ${SON_BOLUM * 3}</p><button type="button" class="ana" data-is="kapat">Kapat</button></div>
+    <div id="harita" class="kayar">${DURAKLAR.map((d, i) => {
+      const b = i + 1, kilit = b > acik, y = depo.veri.yildiz[i];
+      const etiket = `${b}. bölüm, ${d[0]}, ${d[2]}${kilit ? ', kilitli' : y ? `, ${y} yıldız` : ''}`;
+      return `<button type="button" class="durak ${kilit ? 'kilitli' : gecildiMi(b) ? 'gecildi' : 'sirada'}${b === durum.bolum ? ' burada' : ''}" data-is="git" data-b="${b}" ${kilit ? 'disabled' : ''} aria-label="${etiket}">
+        <span class="madalya"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#durakYildizi"/></svg><b>${kilit ? '<svg class="kilit" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="5" y="11" width="14" height="9" rx="2"/></svg>' : b}</b></span>
+        <span class="uc">${kilit ? '' : [0, 1, 2].map(k => `<svg viewBox="0 0 100 100" class="${k < y ? 'var' : ''}" aria-hidden="true"><use href="#puanYildizi"/></svg>`).join('')}</span>
+        <span class="ad">${d[0]}</span><span class="yil">${d[2]}</span></button>`;
+    }).join('')}</div>`, 'genis');
+  haritaSutun = 0;
+  haritaDiz();
+  const h = $('harita'), e = h.querySelector('.burada');
+  if (e) h.scrollTop = e.offsetTop - (h.clientHeight - e.offsetHeight) / 2;
+}
+function bolumeGit(b) {
+  if (!(b >= 1 && b <= depo.veri.bolum)) return;
+  if (b === durum.bolum && !durum.bitti) { pencereKapat(); return; }
+  if (durum.bitti || durum.puan === 0) { bolumBaslat(b); return; }
+  pencereAc(`<h2>${b}. bölüm: ${durakAdi(b)}</h2><p>${durum.bolum}. bölümde yarım kalan oyunun silinir. Kazandığın yıldızlar ve rekorun durur.</p>
+    <div class="eylem"><button type="button" class="ikincil" data-is="harita">Haritaya dön</button><button type="button" class="ana" data-is="basla" data-b="${b}">Bölüme geç</button></div>`);
+}
+
+function pencereAc(html, sinif = '') {
+  pencere.className = sinif;
   pencere.innerHTML = html;
   perde.hidden = false;
   pencere.scrollTop = 0;
@@ -1364,12 +1480,14 @@ pencere.addEventListener('click', e => {
   const b = e.target.closest('button[data-is]');
   if (!b) return;
   const is = b.dataset.is;
-  if (is === 'kapat') pencereKapat();
+  if (is === 'kapat') geriDon();
+  else if (is === 'harita') haritaAc();
+  else if (is === 'git') bolumeGit(+b.dataset.b);
+  else if (is === 'basla') bolumBaslat(+b.dataset.b);
   else if (is === 'tekrar') bolumBaslat(durum.bolum);
   else if (is === 'sonraki') bolumBaslat(Math.min(SON_BOLUM, durum.bolum + 1));
-  else if (is === 'bastan') { depo.veri.bolum = 1; bolumBaslat(1); }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !perde.hidden && pencere.querySelector('[data-is=kapat]')) pencereKapat(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !perde.hidden && pencere.querySelector('[data-is=kapat]')) geriDon(); });
 
 const SES_ACIK = '<svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500ZM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg>';
 const SES_KAPALI = '<svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500ZM16 9.500l5 5M21 9.500l-5 5"/></svg>';
@@ -1385,8 +1503,9 @@ $('dSes').addEventListener('click', () => {
   if (depo.veri.sessiz) { if (ses.ctx) ses.ctx.suspend().catch(() => {}); }
   else { ses.ac(); setTimeout(() => ses.sec(), 80); }
 });
+$('dHarita').addEventListener('click', haritaAc);
 $('dYeni').addEventListener('click', () => pencereAc(`<h2>Yeniden başlat</h2><p>${durum.bolum}. bölümdeki puanın sıfırlanır. Rekorun silinmez.</p>
-  <div class="eylem">${depo.veri.bolum > 1 ? '<button type="button" class="ikincil" data-is="bastan">1. bölüme dön</button>' : ''}<button type="button" class="ikincil" data-is="tekrar">Bölümü yenile</button><button type="button" class="ana" data-is="kapat">Oyuna devam et</button></div>`));
+  <div class="eylem"><button type="button" class="ikincil" data-is="harita">Harita</button><button type="button" class="ikincil" data-is="tekrar">Bölümü yenile</button><button type="button" class="ana" data-is="kapat">Oyuna devam et</button></div>`));
 $('dYardim').addEventListener('click', () => pencereAc(`<h2>Nasıl oynanır</h2>
   <p>Bir taşı yanına kaydır ya da iki komşu taşa sırayla dokun. Aynı taştan üçü yan yana gelince patlar. Hamlelerin bitmeden hedef puana ulaş.</p>
   <ul>
