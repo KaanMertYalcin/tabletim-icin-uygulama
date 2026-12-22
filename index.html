@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Tuğra Taşları</title>
-<meta name="claude:search" content="Türk tarihi motifleriyle 3'lü eşleştirme (match-3) oyunu, Candy Crush tarzı. Oyuncu 8x8 tahtada Selçuklu yıldızı, lale, çift başlı kartal, hilal, bozkurt ve otağ taşlarını kaydırıp eşleştirir, kılıç, gürz ve tuğra güneşi güçlendirmelerini patlatır, bölüm atlar. Turkuaz Selçuklu çinisi zemin, kilim çerçeveli porselen tahta.">
+<meta name="claude:search" content="Türk tarihi motifleriyle 3'lü eşleştirme (match-3) oyunu, Candy Crush tarzı. Oyuncu 8x8 tahtada Selçuklu yıldızı, lale, çift başlı kartal, hilal, bozkurt ve otağ taşlarını kaydırıp eşleştirir, kılıç, gürz ve tuğra güneşi güçlendirmelerini patlatır, Ötüken'den Ankara'ya 50 bölüm geçer. Turkuaz Selçuklu çinisi zemin, kilim çerçeveli porselen tahta.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0a4650">
@@ -92,9 +92,24 @@ h1{font-size:clamp(20px,3.8vmin,34px);color:var(--yazi)}
 #dugmeler svg{width:52%;aspect-ratio:1;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 [hidden]{display:none!important}
 
-.dar #bolumAd{font-size:18px}
+.dar #bolumAd{font-size:clamp(13px,4.3vw,18px);white-space:nowrap}
+.dar .kimlik{flex:1.25 1 0}
+.dar .puanlar{flex:1.1 1 0}
+.dar.dikey .pano{gap:8px}
 .dar #hamleKutu{width:78px}
 .dar .satir{flex-direction:column;align-items:flex-end;gap:0;line-height:1.3}
+#bolumOlay{font-size:clamp(14px,2.1vmin,18px);line-height:1.3;color:var(--firuze-acik);margin-top:4px}
+#bolumOlay b{color:var(--yazi);font-weight:700;white-space:nowrap}
+.dar #olay{display:none}
+#bayrak{
+  --bw:clamp(66px,16vmin,150px);
+  position:absolute;z-index:3;width:var(--bw);height:calc(var(--bw)*.7083);pointer-events:none;
+  top:max(10px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));
+  transform-origin:0 50%;animation:dalga 2.6s ease-in-out infinite alternate;
+}
+@keyframes dalga{from{transform:skewY(-1.6deg)}to{transform:skewY(1.6deg)}}
+.bayrakli.dikey{padding-top:calc(max(10px,env(safe-area-inset-top,0px)) + clamp(66px,16vmin,150px)*.7083 + 4px)!important}
+.bayrakli.yatay .alt{padding-top:calc(clamp(66px,16vmin,150px)*.7083)}
 .yatay #dugmeler{display:grid;grid-template-columns:auto auto}
 
 /* ---------- Tahta ---------- */
@@ -154,7 +169,7 @@ h1{font-size:clamp(20px,3.8vmin,34px);color:var(--yazi)}
 .ikincil{color:#12264f;box-shadow:inset 0 0 0 2px #12264f}
 #pencere button:focus-visible{outline-color:var(--kobalt)}
 @media (prefers-reduced-motion:reduce){
-  #hamleKutu.az,#secim::before,#pencere .yildizlar svg.var{animation:none}
+  #bayrak,#hamleKutu.az,#secim::before,#pencere .yildizlar svg.var{animation:none}
 }
 </style>
 </head>
@@ -164,9 +179,14 @@ h1{font-size:clamp(20px,3.8vmin,34px);color:var(--yazi)}
 <svg id="zemin" aria-hidden="true"></svg>
 
 <main id="app" class="yatay">
+  <svg id="bayrak" viewBox="-4000 -34000 96000 68000" role="img" aria-label="Türk bayrağı" hidden>
+    <rect x="-3500" y="-33500" width="3500" height="67000" rx="1700" fill="#f2bd3c"/>
+    <path fill="#e30a17" d="M0-30000H90000V30000H0Z"/>
+    <path fill="#fff" d="m41750 0 13568-4408-8386 11541V-7133l8386 11541zm925 8021a15000 15000 0 1 1 0-16042 12000 12000 0 1 0 0 16042z"/>
+  </svg>
   <section class="pano ust" aria-label="Bölüm bilgisi">
     <h1 id="baslik">Tuğra Taşları</h1>
-    <div class="kimlik"><div id="bolumNo"></div><div id="bolumAd"></div></div>
+    <div class="kimlik"><div id="bolumNo"></div><div id="bolumAd"></div><div id="bolumOlay"><span id="olay"></span> <b id="yil"></b></div></div>
     <div id="hamleKutu"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#madalyon"/></svg><div><span id="hamle">0</span><small>hamle</small></div></div>
     <div class="puanlar">
       <div id="puan" aria-label="Puan">0</div>
@@ -522,10 +542,32 @@ function zincir(tohum, harcanan, efektler) {
 /* =====================================================================
    3. BÖLÜMLER VE KAYIT
    ===================================================================== */
-const DURAKLAR = ['Ötüken', 'Balasagun', 'Kaşgar', 'Semerkant', 'Buhara', 'Merv', 'Nişabur', 'Rey', 'İsfahan', 'Ahlat', 'Malazgirt', 'Erzurum', 'Sivas', 'Kayseri', 'Konya', 'Alanya', 'İznik', 'Söğüt', 'Bursa', 'Edirne', 'İstanbul', 'Ankara'];
-const durakAdi = b => DURAKLAR[(b - 1) % DURAKLAR.length] + (b > DURAKLAR.length ? ' ' + (Math.floor((b - 1) / DURAKLAR.length) + 1) : '');
-const bolumHamle = b => Math.max(18, 26 - Math.floor((b - 1) / 3));
-const bolumHedef = b => Math.round(bolumHamle(b) * Math.min(180, 85 + 5 * (b - 1)) / 50) * 50;
+/* [ad, olay, yıl] - en eskiden en yeniye 50 durak */
+const DURAKLAR = [
+  ['Ötüken', 'Büyük Hun Devleti', 'MÖ 209'], ['Baideng', 'Baideng Kuşatması', 'MÖ 200'], ['Katalon', 'Katalon Savaşı', '451'],
+  ['Orhun', 'Göktürk Yazıtları', '732'], ['Ordu-Balık', 'Uygur başkenti', '745'], ['Talas', 'Talas Savaşı', '751'],
+  ['Balasagun', 'Karahanlı Devleti', '840'], ['Kaşgar', 'Karahanlı kültür merkezi', '10. yüzyıl'], ['Gazne', 'Gazneli Devleti', '963'],
+  ['Nesa', 'Nesa Savaşı', '1035'], ['Nişabur', 'Selçuklu başkenti', '1038'], ['Dandanakan', 'Dandanakan Savaşı', '1040'],
+  ['Rey', 'Selçuklu başkenti', '1043'], ['Pasinler', 'Pasinler Savaşı', '1048'], ['Bağdat', "Selçuklu'nun Bağdat'a girişi", '1055'],
+  ['Ani', "Ani'nin fethi", '1064'], ['Malazgirt', 'Malazgirt Savaşı', '1071'], ['İznik', 'Anadolu Selçuklu başkenti', '1075'],
+  ['İsfahan', 'Selçuklu başkenti', '1080’ler'], ['Konya', 'Anadolu Selçuklu başkenti', '1097'], ['Semerkant', 'Katvan Savaşı', '1141'],
+  ['Miryokefalon', 'Miryokefalon Savaşı', '1176'], ['Alanya', "Alanya'nın fethi", '1221'], ['Erzincan', 'Yassıçemen Savaşı', '1230'],
+  ['Sivas', 'Kösedağ Savaşı', '1243'], ['Ayn Calut', 'Ayn Calut Savaşı', '1260'], ['Söğüt', 'Osmanlı Beyliği', '1299'],
+  ['Bursa', "Bursa'nın fethi", '1326'], ['Edirne', "Edirne'nin fethi", '1361'], ['Kosova', 'Kosova Savaşı', '1389'],
+  ['Niğbolu', 'Niğbolu Savaşı', '1396'], ['Çubuk', 'Ankara Savaşı', '1402'], ['Varna', 'Varna Savaşı', '1444'],
+  ['İstanbul', "İstanbul'un fethi", '1453'], ['Otlukbeli', 'Otlukbeli Savaşı', '1473'], ['Çaldıran', 'Çaldıran Savaşı', '1514'],
+  ['Mercidabık', 'Mercidabık Savaşı', '1516'], ['Ridaniye', 'Ridaniye Savaşı', '1517'], ['Mohaç', 'Mohaç Savaşı', '1526'],
+  ['Preveze', 'Preveze Deniz Savaşı', '1538'], ['Haçova', 'Haçova Savaşı', '1596'], ['Plevne', 'Plevne Savunması', '1877'],
+  ['Trablusgarp', 'Trablusgarp Savaşı', '1911'], ['Çanakkale', 'Çanakkale Savaşı', '1915'], ["Kut'ül Amare", "Kut'ül Amare Kuşatması", '1916'],
+  ['İnönü', 'İnönü Savaşları', '1921'], ['Sakarya', 'Sakarya Meydan Muharebesi', '1921'], ['Dumlupınar', 'Büyük Taarruz', '1922'],
+  ['İzmir', "İzmir'in kurtuluşu", '9 Eylül 1922'], ['Ankara', 'Cumhuriyetin ilanı', '1923']
+];
+const SON_BOLUM = DURAKLAR.length;
+const BAYRAK_BOLUMU = DURAKLAR.findIndex(d => d[0] === 'Çanakkale') + 1;
+const durakAdi = b => DURAKLAR[b - 1][0];
+/* 26 hamleden 20'ye iner, hamle başına gereken puan 85'ten 180'e çıkar */
+const bolumHamle = b => 26 - Math.floor((b - 1) / 8);
+const bolumHedef = b => Math.round(bolumHamle(b) * (85 + 95 * (b - 1) / (SON_BOLUM - 1)) / 50) * 50;
 const yildizEsik = [1, 1.5, 2.1];
 const yildizSay = (puan, hedef) => yildizEsik.filter(k => puan >= hedef * k).length;
 
@@ -536,7 +578,7 @@ const depo = {
     try {
       const v = JSON.parse(localStorage.getItem(ANAHTAR) || 'null');
       if (!v || typeof v !== 'object') return;
-      if (Number.isInteger(v.bolum) && v.bolum > 0 && v.bolum < 100000) this.veri.bolum = v.bolum;
+      if (Number.isInteger(v.bolum) && v.bolum > 0) this.veri.bolum = Math.min(v.bolum, SON_BOLUM);
       if (Number.isInteger(v.rekor) && v.rekor >= 0) this.veri.rekor = v.rekor;
       this.veri.sessiz = v.sessiz === true;
       this.veri.oyun = v.oyun || null;
@@ -577,7 +619,7 @@ function oyunuYukle() {
    ===================================================================== */
 const HICAZ = [293.66, 311.13, 369.99, 392, 440, 466.16, 523.25, 587.33, 622.25, 739.99, 783.99, 880, 932.33, 1046.5, 1174.66];
 const ses = {
-  ctx: null, ana: null, gurultu: null,
+  ctx: null, ana: null, gurultu: null, topVeri: null, topOrnek: null, toplar: [], sonTop: -1,
   /* Yalnızca kullanıcı dokunuşundan çağrılır; tarayıcı sesi ancak o zaman açar */
   ac() {
     if (depo.veri.sessiz) return;
@@ -629,14 +671,63 @@ const ses = {
   },
   tel(n, o = {}) { const f = HICAZ[Math.max(0, Math.min(HICAZ.length - 1, n))]; this.nota(f, .42, { guc: .22, ...o }); this.nota(f * 2.003, .22, { guc: .07, tip: 'sine', ...o }); },
   davul(sonra = 0, guc = .5) { this.nota(130, .32, { tip: 'sine', guc, kay: 46, sonra }); this.hisirti(.07, 900, 300, { guc: guc * .35, sonra }); },
+  /* Şahi topu örneği: barut çatırtısı + derin gövde + alçalan patlama + yankılı gümbürtü (bir kez hesaplanır) */
+  topUret(sr) {
+    const n = Math.floor(sr * 2.8), d = new Float32Array(n);
+    let faz = 0, a1 = 0, a2 = 0, g1 = 0, g2 = 0, tepe = 0;
+    for (let i = 0; i < n; i++) {
+      const t = i / sr, h = Math.random() * 2 - 1;
+      faz += 6.2832 * (40 + 135 * Math.exp(-t * 13)) / sr;
+      const govde = Math.tanh(3.2 * Math.sin(faz) * Math.exp(-t * 3.6)) * .8;
+      const k = 1 - Math.exp(-6.2832 * (150 + 3200 * Math.exp(-t * 8)) / sr);
+      a1 += k * (h - a1); a2 += k * (a1 - a2);
+      const patlama = Math.tanh(a2 * 5) * Math.exp(-t * 3.4) * .9;
+      g1 += .012 * (h - g1); g2 += .03 * (g1 - g2);
+      const gumburtu = g2 * 7 * Math.exp(-t * 1.5) * (1 - Math.exp(-t * 14)) * (.75 + .25 * Math.sin(t * 23));
+      d[i] = (h * Math.exp(-t * 60) * .75 + govde + patlama + gumburtu) * Math.min(1, t * 900);
+    }
+    /* Surlardan dönen yankılar */
+    [[.17, .3], [.37, .2], [.68, .12]].forEach(([s, g]) => {
+      const u = Math.floor(s * sr);
+      let y = 0;
+      for (let i = n - 1; i >= u; i--) { y += .16 * (d[i - u] - y); d[i] += y * g; }
+    });
+    for (let i = 0; i < n; i++) { d[i] = Math.tanh(d[i] * 1.15); tepe = Math.max(tepe, Math.abs(d[i])); }
+    const son = Math.floor(sr * .4);
+    for (let i = 0; i < n; i++) d[i] *= .96 / tepe * Math.min(1, (n - i) / son);
+    return d;
+  },
+  /* guc: 0-1. Küçük değer uzaktan gelen kısa atış, 1 tam Şahi gümlemesi */
+  top(guc, bekleme = 0) {
+    if (!this.hazir()) return;
+    try {
+      const t = this.ctx.currentTime + bekleme;
+      this.toplar = this.toplar.filter(x => x > this.ctx.currentTime);
+      if (this.toplar.length >= 7 || Math.abs(t - this.sonTop) < .055) return;
+      if (!this.topOrnek) {
+        const v = this.topVeri || this.topUret(24000);
+        this.topOrnek = this.ctx.createBuffer(1, v.length, 24000);
+        this.topOrnek.getChannelData(0).set(v);
+      }
+      const sure = .45 + 2.1 * guc, s = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain(), ses = .3 + .95 * guc;
+      s.buffer = this.topOrnek;
+      s.playbackRate.value = 1.35 - .4 * guc + (Math.random() - .5) * .1;
+      f.type = 'lowpass'; f.frequency.value = 900 + 7000 * guc;
+      g.gain.setValueAtTime(ses, t); g.gain.setValueAtTime(ses, t + sure * .35); g.gain.exponentialRampToValueAtTime(.001, t + sure);
+      s.connect(f); f.connect(g); g.connect(this.ana);
+      s.start(t); s.stop(t + sure);
+      s.onended = () => { s.disconnect(); f.disconnect(); g.disconnect(); };
+      this.sonTop = t; this.toplar.push(t + sure);
+    } catch (e) { /* ses hatası oyunu durdurmaz */ }
+  },
   sec() { this.nota(740, .09, { guc: .12, tip: 'sine' }); },
   kaydir() { this.hisirti(.13, 500, 1500, { guc: .12 }); },
   olmaz() { this.nota(196, .13, { guc: .2 }); this.nota(155, .2, { guc: .2, sonra: .1 }); },
-  esles(k) { const b = Math.min(k - 1, 7); this.tel(b); this.tel(b + 2, { sonra: .06 }); this.tel(b + 4, { sonra: .12 }); },
+  esles(k) { const b = Math.min(k - 1, 7); this.top(Math.min(.12 + .07 * k, .5)); this.tel(b, { guc: .13 }); this.tel(b + 2, { sonra: .06, guc: .13 }); this.tel(b + 4, { sonra: .12, guc: .13 }); },
   ozelDogdu() { [4, 7, 9, 11].forEach((n, k) => this.tel(n, { sonra: .05 + k * .055 })); },
-  kilic() { this.hisirti(.3, 5200, 900, { guc: .4, q: 2.5 }); this.nota(2300, .28, { guc: .07, tip: 'sine', kay: 1500 }); },
-  gurz() { this.davul(0, .8); this.hisirti(.4, 1400, 90, { guc: .5, q: .6, tip: 'lowpass' }); },
-  gunes() { for (let k = 0; k < 9; k++) this.tel(3 + k, { sonra: k * .05 }); this.davul(.1, .5); },
+  kilic() { this.hisirti(.3, 5200, 900, { guc: .3, q: 2.5 }); this.top(.6, .04); },
+  gurz() { this.top(1); },
+  gunes() { for (let k = 0; k < 9; k++) this.tel(3 + k, { sonra: k * .05, guc: .14 }); this.top(1); this.top(.7, .24); this.top(.85, .5); },
   dus() { this.nota(170, .06, { guc: .1, tip: 'sine', kay: 90 }); },
   karistir() { for (let k = 0; k < 6; k++) this.hisirti(.08, 1500 + k * 250, 700, { guc: .2, sonra: k * .09 }); },
   zafer() { [0, .2, .4, .5, .6, .8].forEach(s => this.davul(s, .5)); [[0, 0], [2, .2], [3, .4], [4, .6], [7, .8], [9, .95], [11, 1.1]].forEach(([n, s]) => { this.tel(n, { sonra: s }); this.nota(HICAZ[n], .3, { tip: 'sawtooth', guc: .05, sonra: s }); }); },
@@ -759,6 +850,8 @@ function puanAkit() {
 }
 function panoYaz() {
   $('bolumNo').textContent = durum.bolum + '. bölüm';
+  $('olay').textContent = DURAKLAR[durum.bolum - 1][1];
+  $('yil').textContent = DURAKLAR[durum.bolum - 1][2];
   $('bolumAd').textContent = durakAdi(durum.bolum);
   $('hamle').textContent = durum.hamle;
   $('hamleKutu').classList.toggle('az', durum.hamle <= 5 && !durum.bitti);
@@ -1084,7 +1177,7 @@ async function kazan(d) {
   durum.bitti = true;
   const eskiRekor = depo.veri.rekor;
   /* İlerleme önce kaydedilir; kutlama sırasında sekme kapansa da kaybolmaz */
-  depo.veri.bolum = Math.max(depo.veri.bolum, durum.bolum + 1);
+  depo.veri.bolum = Math.min(SON_BOLUM, Math.max(depo.veri.bolum, durum.bolum + 1));
   oyunuKaydet();
   panoYaz();
   if (durum.hamle > 0 || grid.some(x => x.s)) {
@@ -1118,14 +1211,15 @@ async function kazan(d) {
   }
   oyunuKaydet();
   await bekle(250, d);
-  const y = yildizSay(durum.puan, durum.hedef), sonraki = durum.bolum + 1;
+  const y = yildizSay(durum.puan, durum.hedef), sonraki = durum.bolum + 1, son = durum.bolum === SON_BOLUM;
+  const baslik = son ? 'Yolculuk tamamlandı' : durum.bolum === BAYRAK_BOLUMU ? 'Çanakkale geçilmez!' : durakAdi(durum.bolum) + ' tamamlandı';
   ses.zafer();
   if (!azHareket.matches) for (let k = 0; k < 9; k++) sonra(k * 130, d, () => parcaSac(rast(KARE), rast(RENK), 16, 1.8));
-  pencereAc(`<h2>${durakAdi(durum.bolum)} geçildi</h2>
+  pencereAc(`<h2>${baslik}</h2>${son ? `<p>Ötüken'den Ankara'ya ${SON_BOLUM} durağın hepsini geçtin.</p>` : ''}
     <div class="yildizlar" role="img" aria-label="3 yıldızdan ${y}">${[0, 1, 2].map(k => `<svg viewBox="0 0 100 100" class="${k < y ? 'var' : ''}" style="animation-delay:${.2 + k * .22}s"><use href="#puanYildizi"/></svg>`).join('')}</div>
     <div class="buyuk">${bicim(durum.puan)}</div>
     <p>${durum.puan > eskiRekor ? 'Yeni rekor! Önceki: ' + bicim(eskiRekor) : 'Rekorun: ' + bicim(eskiRekor)}</p>
-    <div class="eylem"><button type="button" class="ikincil" data-is="tekrar">Tekrar oyna</button><button type="button" class="ana" data-is="sonraki">${sonraki}. bölüm: ${durakAdi(sonraki)}</button></div>`);
+    <div class="eylem"><button type="button" class="ikincil" data-is="tekrar">Tekrar oyna</button>${son ? '<button type="button" class="ana" data-is="bastan">1. bölüme dön</button>' : `<button type="button" class="ana" data-is="sonraki">${sonraki}. bölüm: ${durakAdi(sonraki)}</button>`}</div>`);
 }
 async function kaybet(d) {
   durum.bitti = true;
@@ -1149,6 +1243,13 @@ function girisAnimasyonu() {
     await otursun(430 + 7 * 28 + 7 * 16 + 20, d);
   });
 }
+/* Çanakkale'de sağ üst köşeye bayrak çekilir */
+function bolumGorunumu() {
+  const bayrakVar = durum.bolum === BAYRAK_BOLUMU;
+  if (bayrakVar) $('bayrak').removeAttribute('hidden'); else $('bayrak').setAttribute('hidden', '');
+  app.classList.toggle('bayrakli', bayrakVar);
+  yerlestir();
+}
 function bolumBaslat(b) {
   donem++;
   isAnimating = false;
@@ -1159,6 +1260,7 @@ function bolumBaslat(b) {
   parcalar.length = 0;
   Object.assign(durum, { bolum: b, puan: 0, hamle: bolumHamle(b), hedef: bolumHedef(b), bitti: false });
   gosterilen = 0;
+  bolumGorunumu();
   tahtaUret();
   hepsiniCiz();
   panoYaz();
@@ -1264,7 +1366,7 @@ pencere.addEventListener('click', e => {
   const is = b.dataset.is;
   if (is === 'kapat') pencereKapat();
   else if (is === 'tekrar') bolumBaslat(durum.bolum);
-  else if (is === 'sonraki') bolumBaslat(durum.bolum + 1);
+  else if (is === 'sonraki') bolumBaslat(Math.min(SON_BOLUM, durum.bolum + 1));
   else if (is === 'bastan') { depo.veri.bolum = 1; bolumBaslat(1); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !perde.hidden && pencere.querySelector('[data-is=kapat]')) pencereKapat(); });
@@ -1322,8 +1424,10 @@ yerlestir();
 if ('ResizeObserver' in window) { const gozcu = new ResizeObserver(yerlestir); gozcu.observe(app); }
 window.addEventListener('resize', yerlestir);
 window.addEventListener('orientationchange', () => setTimeout(yerlestir, 250));
-if (oyunuYukle()) { gosterilen = durum.puan; hepsiniCiz(); panoYaz(); girisAnimasyonu(); }
+if (oyunuYukle()) { gosterilen = durum.puan; bolumGorunumu(); hepsiniCiz(); panoYaz(); girisAnimasyonu(); }
 else bolumBaslat(depo.veri.bolum);
+/* Top sesi açılışta hazırlanır ki ilk patlamada takılma olmasın */
+setTimeout(() => { ses.topVeri = ses.topUret(24000); }, 300);
 /*TEST*/
 })();
 </script>
