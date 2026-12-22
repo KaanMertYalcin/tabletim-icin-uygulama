@@ -636,6 +636,11 @@ const depo = {
     if (Number.isInteger(v.rekor) && v.rekor >= 0) this.veri.rekor = Math.max(this.veri.rekor, v.rekor);
     if (Array.isArray(v.yildiz)) this.veri.yildiz = this.veri.yildiz.map((y, i) => [1, 2, 3].includes(v.yildiz[i]) ? Math.max(y, v.yildiz[i]) : y);
   },
+  /* Dosyadan ya da bazı uygulamaların içinden açılınca tarayıcı kaydı engelleyebilir */
+  kalici() {
+    try { localStorage.setItem(ANAHTAR + '-deneme', '1'); const v = localStorage.getItem(ANAHTAR + '-deneme') === '1'; localStorage.removeItem(ANAHTAR + '-deneme'); return v; }
+    catch (e) { return false; }
+  },
   oku() {
     try {
       const v = JSON.parse(localStorage.getItem(ANAHTAR) || 'null');
@@ -1230,6 +1235,8 @@ async function kazan(d) {
   }
   yildizYaz();
   oyunuKaydet();
+  /* Tarayıcıdan, yer açarken bu kaydı silmemesini ister */
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { /* desteklenmiyor */ }
   await bekle(250, d);
   const y = yildizSay(durum.puan, durum.hedef), sonraki = durum.bolum + 1, son = durum.bolum === SON_BOLUM;
   const baslik = son ? 'Yolculuk tamamlandı' : durum.bolum === BAYRAK_BOLUMU ? 'Çanakkale geçilmez!' : durakAdi(durum.bolum) + ' tamamlandı';
@@ -1432,6 +1439,7 @@ pencere.addEventListener('click', e => {
   if (!b) return;
   const is = b.dataset.is;
   if (is === 'kapat') geriDon();
+  else if (is === 'kur') kur();
   else if (is === 'harita') haritaAc();
   else if (is === 'git') bolumeGit(+b.dataset.b);
   else if (is === 'basla') bolumBaslat(+b.dataset.b);
@@ -1465,18 +1473,50 @@ $('dYardim').addEventListener('click', () => pencereAc(`<h2>Nasıl oynanır</h2>
     <li><svg viewBox="0 0 100 100"><use href="#gunes"/></svg><span><b>Altın Tuğra</b> 5'li eşleşmeden doğar. Hangi taşla değiştirirsen o renkteki bütün taşları siler.</span></li>
   </ul>
   <p>İki özel taşı birbiriyle değiştirirsen güçleri birleşir.</p>
-  <div class="eylem"><button type="button" class="ana" data-is="kapat">Oyna</button></div>`));
+  <div class="eylem">${kurulumIstegi ? '<button type="button" class="ikincil" data-is="kur">Ana ekrana ekle</button>' : ''}<button type="button" class="ana" data-is="kapat">Oyna</button></div>`));
 
 const kok = document.documentElement;
 const tamEkranIste = kok.requestFullscreen || kok.webkitRequestFullscreen;
-if (!tamEkranIste || !(document.fullscreenEnabled || document.webkitFullscreenEnabled)) $('dEkran').hidden = true;
+const tamEkranMi = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+/* Ana ekrandan açılan oyun zaten tam ekrandır */
+const kurulu = window.matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
+if (kurulu) $('dEkran').hidden = true;
+let kurulumIstegi = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); kurulumIstegi = e; });
+window.addEventListener('appinstalled', () => { kurulumIstegi = null; });
+function kur() {
+  const k = kurulumIstegi;
+  kurulumIstegi = null;
+  geriDon();
+  if (k) try { const s = k.prompt(); if (s && s.catch) s.catch(() => {}); } catch (e) { /* istem yalnızca bir kez açılabilir */ }
+}
+function tamEkranOlmadi() {
+  if (tamEkranMi()) return;
+  pencereAc(`<h2>Tam ekran açılamadı</h2><p>Oyunun açıldığı uygulama tam ekrana izin vermiyor. Oyunu Chrome'da kendi web adresinden aç. Sonra tarayıcı menüsünden <b>Ana ekrana ekle</b>'yi seçersen hep tam ekran açılır.</p>
+    <div class="eylem"><button type="button" class="ana" data-is="kapat">Tamam</button></div>`);
+}
 $('dEkran').addEventListener('click', () => {
+  const cikis = document.exitFullscreen || document.webkitExitFullscreen;
   try {
-    const acik = document.fullscreenElement || document.webkitFullscreenElement;
-    const s = acik ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : tamEkranIste.call(kok, { navigationUI: 'hide' });
-    if (s && s.catch) s.catch(() => {});
-  } catch (e) { /* tarayıcı izin vermedi */ }
+    if (tamEkranMi()) { const s = cikis.call(document); if (s && s.catch) s.catch(() => {}); return; }
+    if (!tamEkranIste) { tamEkranOlmadi(); return; }
+    const s = tamEkranIste.call(kok, { navigationUI: 'hide' });
+    if (s && s.then) s.then(() => {}, tamEkranOlmadi); else setTimeout(tamEkranOlmadi, 900);
+  } catch (e) { tamEkranOlmadi(); }
 });
+const ekranDugmesi = () => {
+  $('dEkran').setAttribute('aria-label', tamEkranMi() ? 'Tam ekrandan çık' : 'Tam ekran');
+  $('dEkran').querySelector('path').setAttribute('d', tamEkranMi() ? 'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5' : 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5');
+};
+['fullscreenchange', 'webkitfullscreenchange'].forEach(t => document.addEventListener(t, ekranDugmesi));
+
+/* Kendi web adresinden açıldığında kurulabilir ve internetsiz çalışır; tek dosya olarak açıldığında bu adım atlanır */
+if (window.isSecureContext && /^http/.test(location.protocol) && window.top === window.self) {
+  const m = document.createElement('link');
+  m.rel = 'manifest'; m.href = 'manifest.webmanifest';
+  document.head.appendChild(m);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
 
 ['pointerup', 'touchend', 'click', 'keydown'].forEach(t => document.addEventListener(t, () => ses.ac(), { capture: true, passive: true }));
 document.addEventListener('visibilitychange', () => {
@@ -1496,6 +1536,9 @@ window.addEventListener('resize', yerlestir);
 window.addEventListener('orientationchange', () => setTimeout(yerlestir, 250));
 if (oyunuYukle()) { gosterilen = durum.puan; bolumGorunumu(); hepsiniCiz(); panoYaz(); girisAnimasyonu(); }
 else bolumBaslat(depo.veri.bolum);
+if (!depo.kalici()) pencereAc(`<h2>İlerlemen kaydedilemiyor</h2><p>Oyun bir dosyadan ya da başka bir uygulamanın içinden açıldığı için tarayıcı kayda izin vermiyor. Oynayabilirsin, ama kapatınca 1. bölüme dönersin.</p>
+  <p>İlerlemenin kalması için oyunu Chrome'da kendi web adresinden aç.</p>
+  <div class="eylem"><button type="button" class="ana" data-is="kapat">Yine de oyna</button></div>`);
 /*TEST*/
 })();
 </script>

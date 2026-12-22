@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Tuğra Taşları",
+  "short_name": "Tuğra Taşları",
+  "description": "Türk tarihi motifleriyle 50 bölümlük 3'lü eşleştirme oyunu",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0b515c",
+  "theme_color": "#0a4650",
+  "categories": ["games"],
+  "icons": [
+    { "src": "ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
