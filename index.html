@@ -684,7 +684,7 @@ function oyunuYukle() {
    ===================================================================== */
 const HICAZ = [293.66, 311.13, 369.99, 392, 440, 466.16, 523.25, 587.33, 622.25, 739.99, 783.99, 880, 932.33, 1046.5, 1174.66];
 const ses = {
-  ctx: null, ana: null, gurultu: null, topVeri: null, topOrnek: null, toplar: [], sonTop: -1,
+  ctx: null, ana: null, gurultu: null,
   /* Yalnızca kullanıcı dokunuşundan çağrılır; tarayıcı sesi ancak o zaman açar */
   ac() {
     if (depo.veri.sessiz) return;
@@ -736,63 +736,14 @@ const ses = {
   },
   tel(n, o = {}) { const f = HICAZ[Math.max(0, Math.min(HICAZ.length - 1, n))]; this.nota(f, .42, { guc: .22, ...o }); this.nota(f * 2.003, .22, { guc: .07, tip: 'sine', ...o }); },
   davul(sonra = 0, guc = .5) { this.nota(130, .32, { tip: 'sine', guc, kay: 46, sonra }); this.hisirti(.07, 900, 300, { guc: guc * .35, sonra }); },
-  /* Şahi topu örneği: barut çatırtısı + derin gövde + alçalan patlama + yankılı gümbürtü (bir kez hesaplanır) */
-  topUret(sr) {
-    const n = Math.floor(sr * 2.8), d = new Float32Array(n);
-    let faz = 0, a1 = 0, a2 = 0, g1 = 0, g2 = 0, tepe = 0;
-    for (let i = 0; i < n; i++) {
-      const t = i / sr, h = Math.random() * 2 - 1;
-      faz += 6.2832 * (40 + 135 * Math.exp(-t * 13)) / sr;
-      const govde = Math.tanh(3.2 * Math.sin(faz) * Math.exp(-t * 3.6)) * .8;
-      const k = 1 - Math.exp(-6.2832 * (150 + 3200 * Math.exp(-t * 8)) / sr);
-      a1 += k * (h - a1); a2 += k * (a1 - a2);
-      const patlama = Math.tanh(a2 * 5) * Math.exp(-t * 3.4) * .9;
-      g1 += .012 * (h - g1); g2 += .03 * (g1 - g2);
-      const gumburtu = g2 * 7 * Math.exp(-t * 1.5) * (1 - Math.exp(-t * 14)) * (.75 + .25 * Math.sin(t * 23));
-      d[i] = (h * Math.exp(-t * 60) * .75 + govde + patlama + gumburtu) * Math.min(1, t * 900);
-    }
-    /* Surlardan dönen yankılar */
-    [[.17, .3], [.37, .2], [.68, .12]].forEach(([s, g]) => {
-      const u = Math.floor(s * sr);
-      let y = 0;
-      for (let i = n - 1; i >= u; i--) { y += .16 * (d[i - u] - y); d[i] += y * g; }
-    });
-    for (let i = 0; i < n; i++) { d[i] = Math.tanh(d[i] * 1.15); tepe = Math.max(tepe, Math.abs(d[i])); }
-    const son = Math.floor(sr * .4);
-    for (let i = 0; i < n; i++) d[i] *= .96 / tepe * Math.min(1, (n - i) / son);
-    return d;
-  },
-  /* guc: 0-1. Küçük değer uzaktan gelen kısa atış, 1 tam Şahi gümlemesi */
-  top(guc, bekleme = 0) {
-    if (!this.hazir()) return;
-    try {
-      const t = this.ctx.currentTime + bekleme;
-      this.toplar = this.toplar.filter(x => x > this.ctx.currentTime);
-      if (this.toplar.length >= 7 || Math.abs(t - this.sonTop) < .055) return;
-      if (!this.topOrnek) {
-        const v = this.topVeri || this.topUret(24000);
-        this.topOrnek = this.ctx.createBuffer(1, v.length, 24000);
-        this.topOrnek.getChannelData(0).set(v);
-      }
-      const sure = .45 + 2.1 * guc, s = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain(), ses = .3 + .95 * guc;
-      s.buffer = this.topOrnek;
-      s.playbackRate.value = 1.35 - .4 * guc + (Math.random() - .5) * .1;
-      f.type = 'lowpass'; f.frequency.value = 900 + 7000 * guc;
-      g.gain.setValueAtTime(ses, t); g.gain.setValueAtTime(ses, t + sure * .35); g.gain.exponentialRampToValueAtTime(.001, t + sure);
-      s.connect(f); f.connect(g); g.connect(this.ana);
-      s.start(t); s.stop(t + sure);
-      s.onended = () => { s.disconnect(); f.disconnect(); g.disconnect(); };
-      this.sonTop = t; this.toplar.push(t + sure);
-    } catch (e) { /* ses hatası oyunu durdurmaz */ }
-  },
   sec() { this.nota(740, .09, { guc: .12, tip: 'sine' }); },
   kaydir() { this.hisirti(.13, 500, 1500, { guc: .12 }); },
   olmaz() { this.nota(196, .13, { guc: .2 }); this.nota(155, .2, { guc: .2, sonra: .1 }); },
-  esles(k) { const b = Math.min(k - 1, 7); this.top(Math.min(.12 + .07 * k, .5)); this.tel(b, { guc: .13 }); this.tel(b + 2, { sonra: .06, guc: .13 }); this.tel(b + 4, { sonra: .12, guc: .13 }); },
+  esles(k) { const b = Math.min(k - 1, 7); this.tel(b); this.tel(b + 2, { sonra: .06 }); this.tel(b + 4, { sonra: .12 }); },
   ozelDogdu() { [4, 7, 9, 11].forEach((n, k) => this.tel(n, { sonra: .05 + k * .055 })); },
-  kilic() { this.hisirti(.3, 5200, 900, { guc: .3, q: 2.5 }); this.top(.6, .04); },
-  gurz() { this.top(1); },
-  gunes() { for (let k = 0; k < 9; k++) this.tel(3 + k, { sonra: k * .05, guc: .14 }); this.top(1); this.top(.7, .24); this.top(.85, .5); },
+  kilic() { this.hisirti(.3, 5200, 900, { guc: .4, q: 2.5 }); this.nota(2300, .28, { guc: .07, tip: 'sine', kay: 1500 }); },
+  gurz() { this.davul(0, .8); this.hisirti(.4, 1400, 90, { guc: .5, q: .6, tip: 'lowpass' }); },
+  gunes() { for (let k = 0; k < 9; k++) this.tel(3 + k, { sonra: k * .05 }); this.davul(.1, .5); },
   dus() { this.nota(170, .06, { guc: .1, tip: 'sine', kay: 90 }); },
   karistir() { for (let k = 0; k < 6; k++) this.hisirti(.08, 1500 + k * 250, 700, { guc: .2, sonra: k * .09 }); },
   zafer() { [0, .2, .4, .5, .6, .8].forEach(s => this.davul(s, .5)); [[0, 0], [2, .2], [3, .4], [4, .6], [7, .8], [9, .95], [11, 1.1]].forEach(([n, s]) => { this.tel(n, { sonra: s }); this.nota(HICAZ[n], .3, { tip: 'sawtooth', guc: .05, sonra: s }); }); },
@@ -1545,8 +1496,6 @@ window.addEventListener('resize', yerlestir);
 window.addEventListener('orientationchange', () => setTimeout(yerlestir, 250));
 if (oyunuYukle()) { gosterilen = durum.puan; bolumGorunumu(); hepsiniCiz(); panoYaz(); girisAnimasyonu(); }
 else bolumBaslat(depo.veri.bolum);
-/* Top sesi açılışta hazırlanır ki ilk patlamada takılma olmasın */
-setTimeout(() => { ses.topVeri = ses.topUret(24000); }, 300);
 /*TEST*/
 })();
 </script>
